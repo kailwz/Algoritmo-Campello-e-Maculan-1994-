@@ -2,14 +2,29 @@
 
 using namespace std;
 
-typedef vector<vector<int>> Lista;
-typedef vector<vector<pair<int,double>>> LP;
-typedef vector<vector<int>> Matriz;
-typedef vector<vector<double>> MP;
+// 1. GrafoLista (herda de vector<vector<int>>)
+struct GrafoLista : public vector<vector<int>> {
+    using vector<vector<int>>::vector;
+};
 
-// Funções de Leitura (Sobrecarga)
+// 2. GrafoMatriz (herda de vector<vector<int>>)
+struct GrafoMatriz : public vector<vector<int>> {
+    using vector<vector<int>>::vector;
+};
 
-void leituraGrafo(Lista &G, int m)
+// 3. LP (Lista Ponderada)
+struct GrafoLP : public vector<vector<pair<int,double>>> {
+    using vector<vector<pair<int,double>>>::vector;
+};
+
+// 4. MP (Matriz Ponderada)
+struct GrafoMP : public vector<vector<double>> {
+    using vector<vector<double>>::vector;
+};
+
+// Funções de Leitura (Sobrecarga de 'leituraGrafo')
+
+void leituraGrafo(GrafoLista &G, int m)
 {
     int a, b;
     while (m--)
@@ -20,18 +35,7 @@ void leituraGrafo(Lista &G, int m)
     }
 }
 
-void leituraGrafo(LP &G, int m)
-{
-    int a, b;
-    double c;
-    while (m--)
-    {
-        cin >> a >> b >> c;
-        G[a].push_back(make_pair(b, c));
-    }
-}
-
-void leituraGrafo(Matriz &G, int m)
+void leituraGrafo(GrafoMatriz &G, int m)
 {
     int a, b;
     while (m--)
@@ -42,7 +46,19 @@ void leituraGrafo(Matriz &G, int m)
     }
 }
 
-void leituraGrafo(MP &G, int m)
+void leituraGrafo(GrafoLP &G, int m)
+{
+    int a, b;
+    double c;
+    while (m--)
+    {
+        cin >> a >> b >> c;
+        G[a].push_back(make_pair(b, c));
+        G[b].push_back(make_pair(a, c));
+    }
+}
+
+void leituraGrafo(GrafoMP &G, int m)
 {
     int a, b;
     double c;
@@ -50,12 +66,13 @@ void leituraGrafo(MP &G, int m)
     {
         cin >> a >> b >> c;
         G[a][b] = c;
+        G[b][a] = c;
     }
 }
 
-// Funções de Viabilidade (Sobrecarga)
+// Funções de Viabilidade (Sobrecarga de 'isViable')
 
-bool isViable(int j, const Lista &G, const vector<int> &C_k)
+bool isViable(int j, const GrafoLista &G, const vector<int> &C_k)
 {
     for (int v_cor : C_k)
     {
@@ -67,7 +84,16 @@ bool isViable(int j, const Lista &G, const vector<int> &C_k)
     return true;
 }
 
-bool isViable(int j, const LP &G, const vector<int> &C_k)
+bool isViable(int j, const GrafoMatriz &G, const vector<int> &C_k)
+{
+    for (int v_cor : C_k)
+    {
+        if (G[j][v_cor] == 1) return false;
+    }
+    return true;
+}
+
+bool isViable(int j, const GrafoLP &G, const vector<int> &C_k)
 {
     for (int v_cor : C_k)
     {
@@ -79,16 +105,7 @@ bool isViable(int j, const LP &G, const vector<int> &C_k)
     return true;
 }
 
-bool isViable(int j, const Matriz &G, const vector<int> &C_k)
-{
-    for (int v_cor : C_k)
-    {
-        if (G[j][v_cor] == 1) return false;
-    }
-    return true;
-}
-
-bool isViable(int j, const MP &G, const vector<int> &C_k)
+bool isViable(int j, const GrafoMP &G, const vector<int> &C_k)
 {
     for (int v_cor : C_k)
     {
@@ -97,7 +114,7 @@ bool isViable(int j, const MP &G, const vector<int> &C_k)
     return true;
 }
 
-// Algoritmo Campello e Maculan (Template Genérico)
+// Algoritmo Campello e Maculan
 
 template <typename GType>
 vector<vector<int>> coloracaoCampelloMaculan(const GType &G, int n)
@@ -132,9 +149,9 @@ vector<vector<int>> coloracaoCampelloMaculan(const GType &G, int n)
     return resultado;
 }
 
-// Funções de Escrita (Sobrecarga)
+// Funções de Escrita (Sobrecarga de 'escritaGrafo')
 
-void escritaGrafo(const Lista &G)
+void escritaGrafo(const GrafoLista &G)
 {
     int n = G.size();
     cout << "Lista de Adjacência:" << endl;
@@ -149,22 +166,7 @@ void escritaGrafo(const Lista &G)
     }
 }
 
-void escritaGrafo(const LP &G)
-{
-    int n = G.size();
-    cout << "Lista de Adjacência Ponderada:" << endl;
-    for (int u = 0; u < n; u++)
-    {
-        cout << u << ": ";
-        for (auto v : G[u])
-        {
-            cout << "[(" << u << "," << v.first << ") w: " << v.second << "] ";
-        }
-        cout << endl;
-    }
-}
-
-void escritaGrafo(const Matriz &G)
+void escritaGrafo(const GrafoMatriz &G)
 {
     int n = G.size();
     cout << "Matriz de Adjacência:" << endl;
@@ -185,7 +187,22 @@ void escritaGrafo(const Matriz &G)
     }
 }
 
-void escritaGrafo(const MP &G)
+void escritaGrafo(const GrafoLP &G)
+{
+    int n = G.size();
+    cout << "Lista de Adjacência Ponderada:" << endl;
+    for (int u = 0; u < n; u++)
+    {
+        cout << u << ": ";
+        for (auto v : G[u])
+        {
+            cout << "[(" << u << "," << v.first << ") w: " << v.second << "] ";
+        }
+        cout << endl;
+    }
+}
+
+void escritaGrafo(const GrafoMP &G)
 {
     int n = G.size();
     cout << "Matriz de Adjacência Ponderada:" << endl;
@@ -206,16 +223,27 @@ void escritaGrafo(const MP &G)
     }
 }
 
-// Função Principal (Exemplo de Uso da Lista)
-
 int main()
 {
     int n, m;
     if (!(cin >> n >> m)) return 0;
     
-    // Estrutura escolhida: Lista (GrafoLista.cpp)
-    Lista Grafo;
-    Grafo.assign(n, vector<int>());
+    // Para testar Lista:
+    GrafoLista Grafo;
+    Grafo.assign(n, vector<int>()); 
+
+    // Para testar LP (Lista Ponderada):
+    // GrafoLP Grafo;
+    // Grafo.assign(n, vector<pair<int,double>>());
+
+    // Testando o Grafo Matriz (Mude para outro tipo para testar)
+    //GrafoMatriz Grafo; 
+    //Grafo.assign(n, vector<int>(n, 0)); // Inicialização Matriz
+    
+    // Para testar MP (Matriz Ponderada):
+    // GrafoMP Grafo;
+    // Grafo.assign(n, vector<double>(n, 0.0));
+    
     
     leituraGrafo(Grafo, m);
 
@@ -223,7 +251,7 @@ int main()
     cout << "Total Vértices: " << n << endl;
     cout << "Total Arestas: " << m << endl;
 
-    vector<vector<int>> cores = coloracaoCampelloMaculan(Grafo, n);
+    vector<vector<int>> cores = coloracaoCampelloMaculan(Grafo, n); 
 
     cout << "Resultado da Coloração (Campello e Maculan, 1994):" << endl;
     int cores_usadas = cores.size();
