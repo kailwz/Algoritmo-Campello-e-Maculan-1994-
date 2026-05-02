@@ -4,7 +4,7 @@ O código em C++ implementa o algoritmo de **Coloração de Vértices** de **Cam
 
 O código foi estruturado de forma **genérica** usando *templates* e **sobrecarga de funções** para funcionar com as quatro diferentes representações de grafos que foram fornecidas: Lista de Adjacência (ponderada e não-ponderada) e Matriz de Adjacência (ponderada e não-ponderada).
 
-## 🏗️ Estrutura e Funcionalidade
+## Estrutura e Funcionalidade
 
 O código é dividido em cinco partes principais, todas usando sobrecarga (`isViable`, `leituraGrafo`, `escritaGrafo`) ou *templates* (`coloracaoCampelloMaculan`) para se adaptar ao tipo de grafo fornecido (`Lista`, `LP`, `Matriz`, ou `MP`):
 
