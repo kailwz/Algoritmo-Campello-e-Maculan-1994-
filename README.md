@@ -2,7 +2,7 @@
 
 O código em C++ implementa o algoritmo de **Coloração de Vértices** de **Campello e Maculan (1994)**. Este algoritmo é um método guloso (heurístico) que tenta colorir os vértices de um grafo usando o menor número de cores possível, garantindo que vértices adjacentes (conectados por uma aresta) nunca tenham a mesma cor.
 
-O código foi estruturado de forma **genérica** usando *templates* e **sobrecarga de funções** para funcionar com as quatro diferentes representações de grafos que você forneceu: Lista de Adjacência (ponderada e não-ponderada) e Matriz de Adjacência (ponderada e não-ponderada).
+O código foi estruturado de forma **genérica** usando *templates* e **sobrecarga de funções** para funcionar com as quatro diferentes representações de grafos que foram fornecidas: Lista de Adjacência (ponderada e não-ponderada) e Matriz de Adjacência (ponderada e não-ponderada).
 
 ## 🏗️ Estrutura e Funcionalidade
 
